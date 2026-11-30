@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Autoseq-snakemake: a Snakemake pipeline suite for deep targeted sequencing of liquid biopsies"
+abstract: >-
+  Autoseq-snakemake is a suite of Snakemake workflows for NGS data
+  analysis, aimed primarily at very deep targeted resequencing of liquid
+  biopsies (cfDNA) and also supporting tumor tissue, targeted-panel,
+  whole-exome and whole-genome data. The suite includes workflows for
+  tumor/normal analysis, tumor-only analysis against an external normal,
+  strand-duplex sequencing, whole-genome sequencing and re-analysis from
+  existing alignments. The workflows share a common rule library covering
+  QC, trimming, UMI processing, alignment, realignment, somatic and germline
+  variant calling, copy-number and structural-variant calling, annotation
+  with VEP and reporting. Each tool runs in its own Singularity container,
+  and the suite is launched through a single command-line interface with
+  SLURM cluster support.
+authors:
+  - given-names: Sarath Kumar
+    family-names: Murugan
+    affiliation: Karolinska Institutet
+    orcid: "https://orcid.org/0000-0001-7378-7869"
+  - given-names: Venkatesh
+    family-names: Chellappa
+    affiliation: Karolinska Institutet
+    orcid: "https://orcid.org/0000-0003-1431-6949"
+  - given-names: Rebecka
+    family-names: Bergström
+    affiliation: Karolinska Institutet
+    orcid: "https://orcid.org/0000-0001-7609-0733"
+  - given-names: Markus
+    family-names: Mayrhofer
+    affiliation: Karolinska Institutet
+    orcid: "https://orcid.org/0000-0003-3403-0083"
+  - given-names: Johan
+    family-names: Lindberg
+    affiliation: Karolinska Institutet
+    orcid: "https://orcid.org/0000-0003-3610-6774"
+repository-code: "https://github.com/ClinSeq/autoseq-snakemake"
+license: GPL-3.0-or-later
+version: 4.1.4
+keywords:
+  - bioinformatics
+  - next-generation sequencing
+  - liquid biopsy
+  - cfDNA
+  - targeted sequencing
+  - variant calling
+  - UMI
+  - snakemake
+  - pipeline

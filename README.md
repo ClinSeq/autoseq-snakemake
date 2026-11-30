@@ -2,7 +2,7 @@
 
 # Autoseq framework
 
-![Pytest](https://github.com/ClinSeq/autoseq-snakemake/actions/workflows/pytests.yml/badge.svg)  [![PyPI license](https://img.shields.io/pypi/l/ansicolortags.svg)](https://pypi.python.org/pypi/ansicolortags/)  
+![Pytest](https://github.com/ClinSeq/autoseq-snakemake/actions/workflows/pytests.yml/badge.svg)  [![License: GPL v3+](https://img.shields.io/badge/License-GPLv3+-blue.svg)](LICENSE)  [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23667137.svg)](https://doi.org/10.5281/zenodo.23667137)  
 
 > **Note:** The documentation for this repository is not currently up to date. We are actively working on updating it and will provide more information soon.
 
@@ -23,10 +23,21 @@ The repo is organized into four essential compartments -
 
 ## Authors
 
-- [Sarath Kumar Murugan](https://github.com/imsarath)
-- [Venkatesh Chellappa](https://github.com/drvenki)
-- [Rebecka Bergström](https://github.com/rebber)
-- [Karthick Maniram](https://github.com/karman-ki)
+- [Sarath Kumar Murugan](https://github.com/imsarath) ([ORCID](https://orcid.org/0000-0001-7378-7869))
+- [Venkatesh Chellappa](https://github.com/drvenki) ([ORCID](https://orcid.org/0000-0003-1431-6949))
+- [Rebecka Bergström](https://github.com/rebber) ([ORCID](https://orcid.org/0000-0001-7609-0733))
+- Markus Mayrhofer ([ORCID](https://orcid.org/0000-0003-3403-0083))
+- Johan Lindberg ([ORCID](https://orcid.org/0000-0003-3610-6774))
+
+All authors are affiliated with Karolinska Institutet, Stockholm, Sweden.
+
+## Citation
+
+If you use Autoseq, please cite it using the metadata in [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button generates APA and BibTeX from it).
+
+## License
+
+Autoseq is licensed under the [GNU General Public License v3.0 or later](LICENSE).
 
 
 # Pipeline 
