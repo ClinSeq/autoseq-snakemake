@@ -87,6 +87,42 @@ def get_igvcolortype(mutfile, tool):
     subprocess.call("rm {}".format(mutfile), shell=True)
 
 
+def dedup_corrected_support(record, calls, afs):
+    """
+    Duplicate-corrected support reads and allele fractions for a GRIDSS record,
+    based on UNIQFRAG added by generate_evidence_bam.py --filter-vcf.
+    Returns None when the record has no UNIQFRAG (older outputs, or vcfs not
+    passed through the filter), so the caller keeps the GRIDSS values.
+
+    The allele fraction is rescaled keeping GRIDSS's own reference support:
+        af = vf / (vf + ref)  =>  ref = vf * (1 - af) / af
+        corrected af = uniq / (uniq + ref)
+    Deduplication can only lower support, so uniq is capped at vf.
+    """
+    uniq = record.INFO.get('UNIQFRAG')
+    if uniq is None:
+        return None
+
+    support = min(uniq, record.INFO['VF'])
+
+    corrected_afs = []
+    for call, af in zip(calls, afs):
+        try:
+            vf = call['VF']
+        except (AttributeError, KeyError):
+            vf = None
+        if not isinstance(af, (int, float)) or not isinstance(vf, (int, float)) \
+                or not af or not vf:
+            corrected_afs.append(af)
+            continue
+        u = min(uniq, vf)
+        ref = vf * (1 - af) / af
+        corrected_afs.append(round(u / (u + ref), 4))
+    corrected_afs += afs[len(corrected_afs):]
+
+    return support, corrected_afs
+
+
 def parse_gridss(input_vcf, SDID, output, vcftype):
     """
     GRIDSS - vcf parsing 
@@ -119,9 +155,15 @@ def parse_gridss(input_vcf, SDID, output, vcftype):
 
             support_reads = record.INFO['VF']
             if vcftype == "somatic":
-                vaf = ",".join(map(str, record.INFO['TAF']))
+                # gridss_somatic_filter: normal is the first sample, TAF covers the rest
+                afs, calls = record.INFO['TAF'], record.samples[1:]
             else:
-                vaf = str(record.samples[0]['AF'])
+                afs, calls = [record.samples[0]['AF']], record.samples[:1]
+
+            corrected = dedup_corrected_support(record, calls, afs)
+            if corrected:
+                support_reads, afs = corrected
+            vaf = ",".join(map(str, afs))
 
             outfile.write("\t".join(map(str, [chrom, start, end, sdid, 
                                      igv_color_map[svtype], svtype, alt, support_reads, vaf])) + "\n")
