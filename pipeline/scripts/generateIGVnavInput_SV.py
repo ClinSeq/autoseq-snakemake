@@ -87,38 +87,40 @@ def get_igvcolortype(mutfile, tool):
     subprocess.call("rm {}".format(mutfile), shell=True)
 
 
-def dedup_corrected_support(record, calls, afs):
+def dedup_corrected_support(record, sample_vf, afs):
     """
     Duplicate-corrected support reads and allele fractions for a GRIDSS record,
-    based on UNIQFRAG added by generate_evidence_bam.py --filter-vcf.
-    Returns None when the record has no UNIQFRAG (older outputs, or vcfs not
+    based on DUPFRAC added by generate_evidence_bam.py --filter-vcf.
+    Returns None when the record has no DUPFRAC (older outputs, or vcfs not
     passed through the filter), so the caller keeps the GRIDSS values.
 
-    The allele fraction is rescaled keeping GRIDSS's own reference support:
+    DUPFRAC is measured on the direct breakpoint reads (BPNAMES), while VF also
+    counts assembly-only fragments, so VF is scaled rather than replaced:
+        corrected vf = vf * (1 - DUPFRAC)
+    Allele fractions are rescaled keeping GRIDSS's own reference support:
         af = vf / (vf + ref)  =>  ref = vf * (1 - af) / af
-        corrected af = uniq / (uniq + ref)
-    Deduplication can only lower support, so uniq is capped at vf.
+        corrected af = corrected vf / (corrected vf + ref)
+    For somatic records TAF holds the tumour AF at this and the partner
+    breakend; both share the tumour VF, so the same sample_vf applies to each.
     """
-    uniq = record.INFO.get('UNIQFRAG')
-    if uniq is None:
+    dupfrac = record.INFO.get('DUPFRAC')
+    if dupfrac is None:
         return None
+    keep = 1 - dupfrac
 
-    support = min(uniq, record.INFO['VF'])
+    support = int(round(record.INFO['VF'] * keep))
+
+    if not isinstance(sample_vf, (int, float)) or not sample_vf:
+        return support, afs
+    vf_corrected = sample_vf * keep
 
     corrected_afs = []
-    for call, af in zip(calls, afs):
-        try:
-            vf = call['VF']
-        except (AttributeError, KeyError):
-            vf = None
-        if not isinstance(af, (int, float)) or not isinstance(vf, (int, float)) \
-                or not af or not vf:
+    for af in afs:
+        if not isinstance(af, (int, float)) or not af:
             corrected_afs.append(af)
             continue
-        u = min(uniq, vf)
-        ref = vf * (1 - af) / af
-        corrected_afs.append(round(u / (u + ref), 4))
-    corrected_afs += afs[len(corrected_afs):]
+        ref = sample_vf * (1 - af) / af
+        corrected_afs.append(round(vf_corrected / (vf_corrected + ref), 5))
 
     return support, corrected_afs
 
@@ -155,12 +157,18 @@ def parse_gridss(input_vcf, SDID, output, vcftype):
 
             support_reads = record.INFO['VF']
             if vcftype == "somatic":
-                # gridss_somatic_filter: normal is the first sample, TAF covers the rest
-                afs, calls = record.INFO['TAF'], record.samples[1:]
+                # normal is the first sample; TAF = tumour AF at this and the partner breakend
+                afs, call = record.INFO['TAF'], record.samples[-1]
             else:
-                afs, calls = [record.samples[0]['AF']], record.samples[:1]
+                # AF is Number=A: PyVCF versions differ on scalar vs list
+                af = record.samples[0]['AF']
+                afs, call = (af if isinstance(af, list) else [af]), record.samples[0]
 
-            corrected = dedup_corrected_support(record, calls, afs)
+            try:
+                sample_vf = call['VF']
+            except (AttributeError, KeyError):
+                sample_vf = None
+            corrected = dedup_corrected_support(record, sample_vf, afs)
             if corrected:
                 support_reads, afs = corrected
             vaf = ",".join(map(str, afs))

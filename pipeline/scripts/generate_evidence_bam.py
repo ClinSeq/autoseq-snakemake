@@ -156,7 +156,7 @@ def read_vcf_names(vcf):
     return read_names
 
 
-def apply_filters(vcf, clusters, min_unique, max_cluster_frac):
+def apply_filters(vcf, clusters, min_unique, max_cluster_frac, dominance_max_unique):
     """
     Annotate each variant with UNIQFRAG / DUPFRAC and add the
     SAME_START_READS filter when support is dominated by duplicates.
@@ -166,9 +166,10 @@ def apply_filters(vcf, clusters, min_unique, max_cluster_frac):
     header = vcffile.header
     if FILTER_ID not in header.filters:
         header.filters.add(FILTER_ID, None, None,
-                           f"Fewer than {min_unique} unique fragments, or a single "
-                           f"fragment position accounts for >= {max_cluster_frac} "
-                           "of supporting reads (likely PCR duplicates)")
+                           f"Fewer than {min_unique} unique fragments, or fewer than "
+                           f"{dominance_max_unique} unique fragments with a single fragment "
+                           f"accounting for >= {max_cluster_frac} of supporting reads "
+                           "(likely PCR duplicates)")
     if 'UNIQFRAG' not in header.info:
         header.info.add('UNIQFRAG', 1, 'Integer',
                         "Unique fragments supporting the breakpoint after "
@@ -197,7 +198,11 @@ def apply_filters(vcf, clusters, min_unique, max_cluster_frac):
                 if len(record.filter) == 0:
                     record.filter.add("PASS")
 
-            if n_unique < min_unique or largest >= max_cluster_frac * n_reads:
+            # a dominant PCR family only matters when there are few other
+            # molecules; well-supported calls are not penalised for it
+            dominated = n_unique < dominance_max_unique \
+                and largest >= max_cluster_frac * n_reads
+            if n_unique < min_unique or dominated:
                 record.filter.add(FILTER_ID)
                 n_filtered += 1
 
@@ -255,6 +260,9 @@ def main():
     parser.add_argument('--max-cluster-frac', type=float, default=0.6,
                         help="filter if one fragment cluster has >= this fraction "
                              "of supporting reads (default: 0.6)")
+    parser.add_argument('--dominance-max-unique', type=int, default=5,
+                        help="apply --max-cluster-frac only to variants with fewer "
+                             "than this many unique fragments (default: 5)")
     args = parser.parse_args()
 
     setup_logging()
@@ -279,7 +287,8 @@ def main():
                  f"{len(set(clusters.values()))} unique fragments")
 
     if args.filter_vcf:
-        apply_filters(args.vcf, clusters, args.min_unique_fragments, args.max_cluster_frac)
+        apply_filters(args.vcf, clusters, args.min_unique_fragments,
+                      args.max_cluster_frac, args.dominance_max_unique)
 
     if args.output:
         write_evidence_bam(samfile, name_indexed, clusters, args.output)
