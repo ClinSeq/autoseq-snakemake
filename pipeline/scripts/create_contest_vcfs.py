@@ -5,7 +5,9 @@ import pybedtools
 
 
 def extract_allele_counts(vcf_fields):
-    allele_freq_info_str = vcf_fields[7].split("|")[0]
+    # Positional access: the row index is labeled (pybedtools to_dataframe column
+    # names), and pandas >= 3 no longer falls back to positions for int keys.
+    allele_freq_info_str = vcf_fields.iloc[7].split("|")[0]
     allele_freq_info_tups = [tuple(elem.split("=")) for elem in allele_freq_info_str.split(";")]
     allele_freq_info = dict(filter(lambda tup: len(tup) == 2, allele_freq_info_tups))
     alt_allele_count = float(re.match("[0-9]+", allele_freq_info["AC"]).group())
