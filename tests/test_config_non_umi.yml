@@ -23,6 +23,7 @@ container:
     svcaller: False
     igv: False
     dpyd: False
+    sv-igvnav: False
 
 outdir: tests
 

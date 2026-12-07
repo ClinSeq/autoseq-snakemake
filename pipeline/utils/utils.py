@@ -166,7 +166,8 @@ def get_containers(_path):
         "hmftools-redux": os.path.join(_path, "autoseq-hmftools-redux_1.0.sif"),
         "autoseq-rnastar": os.path.join(_path, "autoseq-rnastar-2.7.3a.sif"),
         "igv": os.path.join(_path, "autoseq-igvbatch.sif"),
-        "dpyd": os.path.join(_path, "autoseq-typeDPYD.sif")
+        "dpyd": os.path.join(_path, "autoseq-typeDPYD.sif"),
+        "sv-igvnav": os.path.join(_path, "autoseq-sv-igvnav.sif")
     }
 
     for k, v in containers.items():

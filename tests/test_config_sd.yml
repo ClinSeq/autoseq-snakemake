@@ -22,6 +22,7 @@ container:
     somaticseq: False
     svcaller: False
     dpyd: False
+    sv-igvnav: False
 
 outdir: tests
 

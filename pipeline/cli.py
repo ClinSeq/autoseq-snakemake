@@ -180,6 +180,7 @@ def launch(context, ref, samples, outdir, libdir,
                                     "hmftools-redux": '',
                                     "autoseq-rnastar": '',
                                     "igv": '', "dpyd": '',
+                                    "sv-igvnav": '',
                                 }
 
     # update scratch dir 

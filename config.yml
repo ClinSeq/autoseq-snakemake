@@ -24,6 +24,7 @@ container:
     hmftools-redux: False
     igv: False
     dpyd: False
+    sv-igvnav: False
 
 
 outdir: tests

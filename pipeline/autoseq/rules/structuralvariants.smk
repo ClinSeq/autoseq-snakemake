@@ -158,6 +158,7 @@ rule gridss_evidence_bam:
         tumor_bam = "{}/svs/gridss/{}-gridss.evidence.bam".format(outdir, CANCER_CAPTURE_STR),
         normal_bam = "{}/svs/gridss/{}-gridss.evidence.bam".format(outdir, NORMAL_CAPTURE_STR)
     threads: params["gridss_filter"]["threads"]
+    container: containers['sv-igvnav']
     log:
         outdir + "/logs/svs/gridss-evidence-{}-{}.log".format(NORMAL_CAPTURE_STR, CANCER_CAPTURE_STR)
     shell:
@@ -182,6 +183,7 @@ rule generateIGVnavInput_gridss:
         nprefix = outdir + "/svs/igv/{}".format(NORMAL_CAPTURE_STR),
         tprefix = outdir + "/svs/igv/{}".format(CANCER_CAPTURE_STR),
         sdid = "-".join(NORMAL_CAPTURE_STR.split("-")[1:3])
+    container: containers['sv-igvnav']
     shell:
         "generateIGVnavInput_SV.py --input {input.normal_vcf} "
                 " --sdid {params.sdid} --tool gridss " 
@@ -205,6 +207,7 @@ rule annotate_generateIGVnavInput:
     params:
         svs_dir = "{}/svs/igv/".format(outdir),
         capture_kit_id = CANCER_CAPTURE.capture_kit_id
+    container: containers['sv-igvnav']
     shell:        
         "generateIGVnavInput_SV.py --input {params.svs_dir} --cgc {input.cgcann} "
             " -c {input.curation_ann} --annotBed {input.genes} "
